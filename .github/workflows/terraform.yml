@@ -1,36 +1,34 @@
 
-# GitHub Actions workflow for Terraform CI/CD
 name: Terraform CI/CD
 
-# Workflow triggers
 on:
-  # Run when commits are pushed to main
   push:
     branches:
       - main
 
-  # Allow manual workflow execution
   workflow_dispatch:
+    inputs:
+      action:
+        description: Terraform operation
+        required: true
+        type: choice
+        options:
+          - apply
+          - destroy
+        default: apply
 
-# GitHub token permissions
 permissions:
   contents: read
 
 jobs:
-
-  # ==========================================
-  # JOB 1: TERRAFORM PLAN
-  # ==========================================
   plan:
     name: Terraform Plan
     runs-on: ubuntu-24.04
 
     steps:
-      # Check out the repository
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Configure AWS credentials using repository secrets
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -38,26 +36,25 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      # Install the latest Terraform version
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: latest
 
-      # Initialize Terraform and configure the backend
       - name: Terraform Init
         run: terraform init -input=false
 
-      # Validate Terraform configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # Generate and save the Terraform execution plan
       - name: Terraform Plan
-        run: terraform plan -input=false -no-color -out=tfplan
+        run: |
+          if [ "${{ inputs.action }}" = "destroy" ]; then
+            terraform plan -destroy -input=false -no-color -out=tfplan
+          else
+            terraform plan -input=false -no-color -out=tfplan
+          fi
 
-      # Upload the saved plan as a workflow artifact
-      # The apply job downloads this exact plan
       - name: Upload Plan
         uses: actions/upload-artifact@v4
         with:
@@ -67,22 +64,15 @@ jobs:
             .terraform.lock.hcl
           retention-days: 1
 
-  # ==========================================
-  # JOB 2: TERRAFORM APPLY
-  # ==========================================
   apply:
     name: Terraform Apply
     runs-on: ubuntu-24.04
-
-    # Wait for the plan job to complete successfully
     needs: plan
 
     steps:
-      # Check out the repository
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Configure AWS credentials using repository secrets
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -90,24 +80,19 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      # Install the latest Terraform version
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: latest
 
-      # Download the saved Terraform execution plan
       - name: Download Plan
         uses: actions/download-artifact@v4
         with:
           name: terraform-plan
           path: .
 
-      # Initialize Terraform and configure the backend
       - name: Terraform Init
         run: terraform init -input=false
 
-      # Apply the previously generated execution plan
-      # No new plan is generated during this job
       - name: Terraform Apply
         run: terraform apply -input=false -no-color tfplan
