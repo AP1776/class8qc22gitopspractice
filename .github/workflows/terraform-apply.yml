@@ -1,21 +1,10 @@
-
-name: Terraform CI/CD
+name: Deploy Infrastructure with Terraform 
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
-    inputs:
-      action:
-        description: Terraform operation
-        required: true
-        type: choice
-        options:
-          - apply
-          - destroy
-        default: apply
 
 permissions:
   contents: read
@@ -41,6 +30,9 @@ jobs:
         with:
           terraform_version: latest
 
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
       - name: Terraform Init
         run: terraform init -input=false
 
@@ -48,12 +40,7 @@ jobs:
         run: terraform validate
 
       - name: Terraform Plan
-        run: |
-          if [ "${{ inputs.action }}" = "destroy" ]; then
-            terraform plan -destroy -input=false -no-color -out=tfplan
-          else
-            terraform plan -input=false -no-color -out=tfplan
-          fi
+        run: terraform plan -input=false -no-color -out=tfplan
 
       - name: Upload Plan
         uses: actions/upload-artifact@v4
