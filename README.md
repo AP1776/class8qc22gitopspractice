@@ -16,7 +16,7 @@ In this lab, you will use **GitHub Actions** to build two separate workflows for
 
 ## Very Basics of YAML
 
-GitHub Actions workflows are written in **YAML** (*YAML Ain't Markup Language*), a human-readable data format commonly used for configuration files.
+GitHub Actions workflows are written in **YAML** (*YAML Ain't Markup Language*), a human-readable data format commonly used for configuration files. YAML is a superset of JSON. 
 
 ### Key Rules
 * **Indentation matters**: YAML uses **spaces** (usually 2 per level) to show hierarchy. **Never use tabs.**
@@ -48,6 +48,16 @@ topic: |
   We are learning
   GitHub Actions
 ```
+
+Next, we can write this table in YAML.
+
+The table is called: **Food**
+| Fruit | Vegetables | Meat |
+| :--- | :--- | :--- |
+| Apple | Carrot | Chicken |
+| Banana | Pea | Beef |
+| Orange | Spinach | Pork |
+
 
 ---
 
