@@ -84,25 +84,24 @@ For more details, see HashiCorp's guide on [Running Terraform in Automation](htt
 
 3. **Clone this repository** to your local machine:
    ```bash
-   git clone https://github.com/aaron-dm-mcdonald/actions-practice.git
-   cd <REPO_FOLDER_NAME>
+   git clone https://github.com/aaron-dm-mcdonald/actions-practice.git .
    ```
 
-4. **Create a new empty repository** in your own GitHub account (do **not** initialize it with a README, `.gitignore`, or license).
+4. **Create a new empty repository** in your own GitHub account.
 
 5. **Point your local repo to your new GitHub repository**:
    ```bash
-   git remote set-url origin [https://github.com/](https://github.com/)<YOUR_USERNAME>/<YOUR_NEW_REPO>.git
+   git remote set-url origin <repo address>
    git push -u origin main
    ```
 
 6. **Add your AWS credentials as GitHub Secrets**:
+   * Make an IAM User for actions with permissions 
    * In your GitHub repository, go to **Settings** → **Secrets and variables** → **Actions**.
    * Click **New repository secret** and add:
      * `AWS_ACCESS_KEY_ID`
      * `AWS_SECRET_ACCESS_KEY`
 
-> **Security Note:** Never commit AWS access keys directly into your code or YAML files. GitHub Secrets are encrypted and masked in workflow logs.
 
 ---
 
